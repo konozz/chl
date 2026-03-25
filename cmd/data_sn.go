@@ -24,7 +24,7 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		res, err := feishu.Api.ReadRangeData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, "")
+		res, err := feishu.Api.ReadRangeData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, "")
 		if err != nil {
 			cmd.PrintErrf("Error retrieving data: %v\n", err)
 			return
@@ -37,11 +37,11 @@ to quickly create a Cobra application.`,
 
 		cookieColIdx, itemIdColIdx, orderSnColIdx := -1, -1, -1
 		for i, cell := range res.ValueRange.Data[0] {
-			if cell == config.Conf.Header.Cookie {
+			if cell == config.AliasValue(config.AliasCookie) {
 				cookieColIdx = i
-			} else if cell == config.Conf.Header.OrderSN {
+			} else if cell == config.AliasValue(config.AliasOrderSN) {
 				orderSnColIdx = i
-			} else if cell == config.Conf.Header.ItemID {
+			} else if cell == config.AliasValue(config.AliasItemID) {
 				itemIdColIdx = i
 			}
 		}
@@ -50,7 +50,7 @@ to quickly create a Cobra application.`,
 			return
 		}
 
-		conn, err := grpc.NewClient(config.Conf.Base.Grpc2Addr, grpc.WithInsecure())
+		conn, err := grpc.NewClient(config.Conf.User.Grpc2Addr, grpc.WithInsecure())
 		if err != nil {
 			cmd.PrintErrf("Error connecting to gRPC server: %v\n", err)
 			return
@@ -62,7 +62,7 @@ to quickly create a Cobra application.`,
 				continue // Skip header row
 			}
 			if row[orderSnColIdx] != "" {
-				cmd.Println("Row %d: Order SN already exists")
+				cmd.Printf("Row %d: Order SN already exists\n", i)
 				continue // Skip rows where Order SN already exists
 			}
 			result := "Error"
@@ -84,7 +84,7 @@ to quickly create a Cobra application.`,
 				result = order.OrderSn
 			}
 
-			if err := feishu.Api.WriteCellData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, feishu.Index2Range(i, orderSnColIdx), result); err != nil {
+			if err := feishu.Api.WriteCellData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, feishu.Index2Range(i, orderSnColIdx), result); err != nil {
 				cmd.Printf("Row %d: Error writing result '%s' to cell [%d, %d]: %v\n", i, result, i, orderSnColIdx, err)
 			} else {
 				cmd.Printf("Row %d: Result is '%s'\n", i, result)

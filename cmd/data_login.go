@@ -22,7 +22,7 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		res, err := feishu.Api.ReadRangeData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, "")
+		res, err := feishu.Api.ReadRangeData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, "")
 		if err != nil {
 			cmd.PrintErrf("Error retrieving data: %v\n", err)
 			return
@@ -34,11 +34,11 @@ to quickly create a Cobra application.`,
 
 		colUsernameIdx, colPasswordIdx, colTokenIdx := -1, -1, -1
 		for i, cell := range res.ValueRange.Data[0] {
-			if cell == config.Conf.Header.Username {
+			if cell == config.AliasValue(config.AliasUsername) {
 				colUsernameIdx = i
-			} else if cell == config.Conf.Header.Password {
+			} else if cell == config.AliasValue(config.AliasPassword) {
 				colPasswordIdx = i
-			} else if cell == config.Conf.Header.Token {
+			} else if cell == config.AliasValue(config.AliasToken) {
 				colTokenIdx = i
 			}
 		}
@@ -47,7 +47,7 @@ to quickly create a Cobra application.`,
 			return
 		}
 
-		conn, err := grpc.NewClient(config.Conf.Base.GrpcAddr, grpc.WithInsecure())
+		conn, err := grpc.NewClient(config.Conf.User.GrpcAddr, grpc.WithInsecure())
 		if err != nil {
 			cmd.PrintErrf("Error connecting to gRPC server: %v\n", err)
 			return
@@ -80,7 +80,7 @@ to quickly create a Cobra application.`,
 				continue
 			}
 
-			if err := feishu.Api.WriteCellData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, feishu.Index2Range(i, colTokenIdx), resp.Token); err != nil {
+			if err := feishu.Api.WriteCellData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, feishu.Index2Range(i, colTokenIdx), resp.Token); err != nil {
 				cmd.Printf("Row %d: Error writing token '%s' to cell [%d, %d]: %v\n", i, resp.Token, i, colTokenIdx, err)
 			} else {
 				cmd.Printf("Row %d: Successfully logged in user '%s'\n", i, username)

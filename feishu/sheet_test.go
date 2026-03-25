@@ -6,7 +6,7 @@ import (
 )
 
 func TestGetSheets(t *testing.T) {
-	sheets, err := Api.GetSheets(config.Conf.Table.TableToken)
+	sheets, err := Api.GetSheets(config.Conf.Reserved.TableToken)
 	if err != nil {
 		t.Fatalf("GetSheets failed: %v", err)
 	}

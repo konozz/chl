@@ -20,7 +20,7 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		res, err := feishu.Api.Auth(config.Conf.Feishu.AppID, config.Conf.Feishu.AppSecret)
+		res, err := feishu.Api.Auth(config.Conf.User.FeishuAppID, config.Conf.User.FeishuAppSecret)
 		if err != nil {
 			cmd.Println("Auth failed:", err)
 			return

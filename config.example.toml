@@ -1,27 +1,34 @@
-[base]
-ticket_id = 3 # 致明天
+# 用户提供
+[user]
+# todo: 对addr改个更合适的名字
 grpc_addr = "127.0.0.1:50063"
 grpc2_addr = "127.0.0.1:50051" # shop service
+ticket_id = 3 # 致明天
 pocket_pa = "the pa header"
 
-[feishu]
-app_id = "cli_xxx"
-app_secret = "xxx"
-tenant_access_token = "t-xxx"
+# 飞书相关
+feishu_app_id = "cli_xxx"
+feishu_app_secret = "xxx"
+chr_table_token = "xxx" # 云握的表
+gyt_table_token = "xxx" # 商城的表
+sbb_table_token = "xxx" # 小程序的表
 
-[table]
-table_token = "xxx"
-sheet_id = "abcdef"
-
-[header]
-username = "username"
-password = "password"
+# 飞书表的表头
+[alias]
+# 共通
+username = "账号"
+password = "密码"
 token = "token"
-balance = "balance"
-result = "result"
-
+result = "结果"
+# chr
+balance = "握手券余额"
 cookie = "cookie"
 item_id = "item_id"
-order_sn = "order_sn"
-qrcode = "qrcode"
-qrcode_image = "qrcode_image"
+order_sn = "order_sde_image"
+
+# 预留，由chl读写
+[reserved]
+mode = "chr"
+sheet_id = "abcdef"
+table_token = "xxx"
+tenant_access_token = "t-xxx"

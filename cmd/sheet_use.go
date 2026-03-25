@@ -27,7 +27,7 @@ to quickly create a Cobra application.`,
 		}
 		var sheetId string
 		if sheetIndex, err := strconv.Atoi(args[0]); err == nil {
-			sheets, err := feishu.Api.GetSheets(config.Conf.Table.TableToken)
+			sheets, err := feishu.Api.GetSheets(config.Conf.Reserved.TableToken)
 			if err != nil {
 				cmd.PrintErrf("Error retrieving sheets: %v\n", err)
 				return

@@ -7,36 +7,36 @@ import (
 
 var Conf Config
 
+const (
+	AliasUsername = "username"
+	AliasPassword = "password"
+	AliasToken    = "token"
+	AliasResult   = "result"
+	AliasBalance  = "balance"
+	AliasCookie   = "cookie"
+	AliasItemID   = "item_id"
+	AliasOrderSN  = "order_sn"
+)
+
 type Config struct {
-	Base struct {
-		TicketID  int    `mapstructure:"ticket_id"`
-		GrpcAddr  string `mapstructure:"grpc_addr"`
-		Grpc2Addr string `mapstructure:"grpc2_addr"`
-		PocketPA  string `mapstructure:"pocket_pa"`
-	}
-	Feishu struct {
-		AppID             string `mapstructure:"app_id"`
-		AppSecret         string `mapstructure:"app_secret"`
+	User struct {
+		GrpcAddr        string `mapstructure:"grpc_addr"`
+		Grpc2Addr       string `mapstructure:"grpc2_addr"`
+		TicketID        int    `mapstructure:"ticket_id"`
+		PocketPA        string `mapstructure:"pocket_pa"`
+		FeishuAppID     string `mapstructure:"feishu_app_id"`
+		FeishuAppSecret string `mapstructure:"feishu_app_secret"`
+		ChrTableToken   string `mapstructure:"chr_table_token"`
+		GytTableToken   string `mapstructure:"gyt_table_token"`
+		SbbTableToken   string `mapstructure:"sbb_table_token"`
+	} `mapstructure:"user"`
+	Alias    map[string]string `mapstructure:"alias"`
+	Reserved struct {
+		Mode              string `mapstructure:"mode"`
+		SheetID           string `mapstructure:"sheet_id"`
+		TableToken        string `mapstructure:"table_token"`
 		TenantAccessToken string `mapstructure:"tenant_access_token"`
-	} `mapstructure:"feishu"`
-	Table struct {
-		TableToken string `mapstructure:"table_token"`
-		SheetID    string `mapstructure:"sheet_id"`
-	}
-	Header struct {
-		Username string `mapstructure:"username"`
-		Password string `mapstructure:"password"`
-		// chr
-		Token   string `mapstructure:"token"`
-		Balance string `mapstructure:"balance"`
-		Result  string `mapstructure:"result"`
-		// gyt
-		Cookie      string `mapstructure:"cookie"`
-		ItemID      string `mapstructure:"item_id"`
-		OrderSN     string `mapstructure:"order_sn"`
-		QRCode      string `mapstructure:"qrcode"`
-		QRCodeImage string `mapstructure:"qrcode_image"`
-	}
+	} `mapstructure:"reserved"`
 }
 
 func init() {
@@ -62,9 +62,16 @@ func setConfig(key, value string) error {
 }
 
 func SetFeishuTenantAccessToken(token string) error {
-	return setConfig("feishu.tenant_access_token", token)
+	return setConfig("reserved.tenant_access_token", token)
 }
 
 func SetSheetID(sheetID string) error {
-	return setConfig("table.sheet_id", sheetID)
+	return setConfig("reserved.sheet_id", sheetID)
+}
+
+func AliasValue(key string) string {
+	if Conf.Alias == nil {
+		return ""
+	}
+	return Conf.Alias[key]
 }

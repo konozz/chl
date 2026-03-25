@@ -6,7 +6,7 @@ import (
 )
 
 func TestAuth(t *testing.T) {
-	authResponse, err := Api.Auth(config.Conf.Feishu.AppID, config.Conf.Feishu.AppSecret)
+	authResponse, err := Api.Auth(config.Conf.User.FeishuAppID, config.Conf.User.FeishuAppSecret)
 	if err != nil {
 		t.Fatalf("Auth failed: %v", err)
 	}

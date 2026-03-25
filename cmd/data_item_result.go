@@ -26,7 +26,7 @@ var itemResultCmd = &cobra.Command{
 This command will search for orders containing the specified item_id to determine
 if the purchase was successful.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		res, err := feishu.Api.ReadRangeData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, "")
+		res, err := feishu.Api.ReadRangeData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, "")
 		if err != nil {
 			cmd.PrintErrf("Error retrieving data: %v\n", err)
 			return
@@ -39,11 +39,11 @@ if the purchase was successful.`,
 
 		cookieColIdx, itemIdColIdx, resultColIdx := -1, -1, -1
 		for i, cell := range res.ValueRange.Data[0] {
-			if cell == config.Conf.Header.Cookie {
+			if cell == config.AliasValue(config.AliasCookie) {
 				cookieColIdx = i
-			} else if cell == config.Conf.Header.ItemID {
+			} else if cell == config.AliasValue(config.AliasItemID) {
 				itemIdColIdx = i
-			} else if cell == config.Conf.Header.Result {
+			} else if cell == config.AliasValue(config.AliasResult) {
 				resultColIdx = i
 			}
 		}
@@ -79,7 +79,7 @@ if the purchase was successful.`,
 			}
 
 			// Write result back to sheet
-			if err := feishu.Api.WriteCellData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, feishu.Index2Range(i, resultColIdx), result); err != nil {
+			if err := feishu.Api.WriteCellData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, feishu.Index2Range(i, resultColIdx), result); err != nil {
 				cmd.Printf("Row %d: Error writing result '%s' to cell [%d, %d]: %v\n", i, result, i, resultColIdx, err)
 			}
 		}

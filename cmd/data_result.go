@@ -23,7 +23,7 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		res, err := feishu.Api.ReadRangeData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, "")
+		res, err := feishu.Api.ReadRangeData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, "")
 		if err != nil {
 			cmd.PrintErrf("Error retrieving data: %v\n", err)
 			return
@@ -36,9 +36,9 @@ to quickly create a Cobra application.`,
 
 		tokenColIdx, resultColIdx := -1, -1
 		for i, cell := range res.ValueRange.Data[0] {
-			if cell == config.Conf.Header.Token {
+			if cell == config.AliasValue(config.AliasToken) {
 				tokenColIdx = i
-			} else if cell == config.Conf.Header.Result {
+			} else if cell == config.AliasValue(config.AliasResult) {
 				resultColIdx = i
 			}
 		}
@@ -56,8 +56,8 @@ to quickly create a Cobra application.`,
 			if strings.TrimSpace(token) == "" {
 				continue
 			}
-			PApi := psdk.NewClient(token, 500, nil, config.Conf.Base.PocketPA)
-			data, err := PApi.GetHandshakeList(config.Conf.Base.TicketID)
+			PApi := psdk.NewClient(token, 500, nil, config.Conf.User.PocketPA)
+			data, err := PApi.GetHandshakeList(config.Conf.User.TicketID)
 			if err != nil {
 				cmd.Printf("Row %d: Error retrieving result for token: %v\n", i, err)
 			} else {
@@ -67,7 +67,7 @@ to quickly create a Cobra application.`,
 				}
 			}
 
-			if err := feishu.Api.WriteCellData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, feishu.Index2Range(i, resultColIdx), result); err != nil {
+			if err := feishu.Api.WriteCellData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, feishu.Index2Range(i, resultColIdx), result); err != nil {
 				cmd.Printf("Row %d: Error writing result '%s' to cell [%d, %d]: %v\n", i, result, i, resultColIdx, err)
 			} else {
 				cmd.Printf("Row %d: Result is '%s'\n", i, result)

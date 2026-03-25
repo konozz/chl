@@ -18,7 +18,7 @@ var decryptCmd = &cobra.Command{
 	Short: "Decrypt tokens based on length and TP balance check",
 	Long:  `Decrypt tokens based on length and TP balance check. Tokens longer than 140 chars will always be decrypted, tokens shorter than 140 chars will never be decrypted, tokens exactly 140 chars will be decrypted only if GetTpBalance returns error containing '401004'`,
 	Run: func(cmd *cobra.Command, args []string) {
-		res, err := feishu.Api.ReadRangeData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, "")
+		res, err := feishu.Api.ReadRangeData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, "")
 		if err != nil {
 			cmd.PrintErrf("Error retrieving data: %v\n", err)
 			return
@@ -31,7 +31,7 @@ var decryptCmd = &cobra.Command{
 
 		tokenColIdx := -1
 		for i, cell := range res.ValueRange.Data[0] {
-			if cell == config.Conf.Header.Token {
+			if cell == config.AliasValue(config.AliasToken) {
 				tokenColIdx = i
 				break
 			}
@@ -62,8 +62,8 @@ var decryptCmd = &cobra.Command{
 				shouldDecrypt = false
 			} else { // exactly 140 characters
 				// Call GetTpBalance to check if decryption is needed
-				PApi := psdk.NewClient(token, 500, nil, config.Conf.Base.PocketPA)
-				_, err := PApi.GetTpBalance(config.Conf.Base.TicketID)
+				PApi := psdk.NewClient(token, 500, nil, config.Conf.User.PocketPA)
+				_, err := PApi.GetTpBalance(config.Conf.User.TicketID)
 				if err != nil && strings.Contains(err.Error(), "401004") {
 					shouldDecrypt = true
 				}
@@ -76,7 +76,7 @@ var decryptCmd = &cobra.Command{
 				decryptedToken := token[:46] + reversed + token[81:]
 
 				// Update the token in the sheet
-				if err := feishu.Api.WriteCellData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, feishu.Index2Range(i, tokenColIdx), decryptedToken); err != nil {
+				if err := feishu.Api.WriteCellData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, feishu.Index2Range(i, tokenColIdx), decryptedToken); err != nil {
 					cmd.Printf("Row %d: Error writing decrypted token to cell [%d, %d]: %v\n", i, i, tokenColIdx, err)
 				} else {
 					cmd.Printf("Row %d: Token decrypted (length: %d)\n", i, len(originalToken))

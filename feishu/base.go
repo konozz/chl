@@ -15,7 +15,7 @@ type Client struct {
 func init() {
 	r := resty.New()
 	r.SetBaseURL("https://open.feishu.cn/open-apis")
-	r.SetHeader("Authorization", "Bearer "+config.Conf.Feishu.TenantAccessToken)
+	r.SetHeader("Authorization", "Bearer "+config.Conf.Reserved.TenantAccessToken)
 	Api = Client{r}
 }
 

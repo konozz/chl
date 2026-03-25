@@ -22,7 +22,7 @@ Cobra is a CLI library for Go that empowers applications.
 This application is a tool to generate the needed files
 to quickly create a Cobra application.`,
 	Run: func(cmd *cobra.Command, args []string) {
-		res, err := feishu.Api.ReadRangeData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, "")
+		res, err := feishu.Api.ReadRangeData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, "")
 		if err != nil {
 			cmd.PrintErrf("Error retrieving data: %v\n", err)
 			return
@@ -34,7 +34,7 @@ to quickly create a Cobra application.`,
 
 		colIdxToTrim := []int{}
 		for i, cell := range res.ValueRange.Data[0] {
-			if cell == config.Conf.Header.Username || cell == config.Conf.Header.Password {
+			if cell == config.AliasValue(config.AliasUsername) || cell == config.AliasValue(config.AliasPassword) {
 				cmd.Printf("Column %s (%d) need to be trim\n", cell, i)
 				colIdxToTrim = append(colIdxToTrim, i)
 			}
@@ -50,7 +50,7 @@ to quickly create a Cobra application.`,
 					trimmedCell := strings.TrimSpace(cell)
 					if trimmedCell != cell {
 						range_ := feishu.Index2Range(i, j)
-						err := feishu.Api.WriteCellData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, range_, trimmedCell)
+						err := feishu.Api.WriteCellData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, range_, trimmedCell)
 						if err != nil {
 							cmd.PrintErrf("Error writing trimmed data to cell [%d, %d]: %v\n", i, j, err)
 						} else {

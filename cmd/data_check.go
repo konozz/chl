@@ -19,7 +19,7 @@ var checkCmd = &cobra.Command{
 	Short: "Check token and write tp balance to sheet",
 	Long:  `Check token and write tp balance to sheet`,
 	Run: func(cmd *cobra.Command, args []string) {
-		res, err := feishu.Api.ReadRangeData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, "")
+		res, err := feishu.Api.ReadRangeData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, "")
 		if err != nil {
 			cmd.PrintErrf("Error retrieving data: %v\n", err)
 			return
@@ -32,9 +32,9 @@ var checkCmd = &cobra.Command{
 
 		tokenColIdx, balanceColIdx := -1, -1
 		for i, cell := range res.ValueRange.Data[0] {
-			if cell == config.Conf.Header.Token {
+			if cell == config.AliasValue(config.AliasToken) {
 				tokenColIdx = i
-			} else if cell == config.Conf.Header.Balance {
+			} else if cell == config.AliasValue(config.AliasBalance) {
 				balanceColIdx = i
 			}
 		}
@@ -52,15 +52,15 @@ var checkCmd = &cobra.Command{
 			if strings.TrimSpace(token) == "" {
 				continue
 			}
-			PApi := psdk.NewClient(token, 500, nil, config.Conf.Base.PocketPA)
-			balance, err := PApi.GetTpBalance(config.Conf.Base.TicketID)
+			PApi := psdk.NewClient(token, 500, nil, config.Conf.User.PocketPA)
+			balance, err := PApi.GetTpBalance(config.Conf.User.TicketID)
 			if err != nil {
 				cmd.Printf("Row %d: Error retrieving balance for token: %v\n", i, err)
 			} else {
 				result = strconv.Itoa(balance)
 			}
 
-			if err := feishu.Api.WriteCellData(config.Conf.Table.TableToken, config.Conf.Table.SheetID, feishu.Index2Range(i, balanceColIdx), result); err != nil {
+			if err := feishu.Api.WriteCellData(config.Conf.Reserved.TableToken, config.Conf.Reserved.SheetID, feishu.Index2Range(i, balanceColIdx), result); err != nil {
 				cmd.Printf("Row %d: Error writing balance '%s' to cell [%d, %d]: %v\n", i, result, i, balanceColIdx, err)
 			} else {
 				cmd.Printf("Row %d: Balance is '%s'\n", i, result)
