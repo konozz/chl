@@ -16,6 +16,10 @@ const (
 	AliasCookie   = "cookie"
 	AliasItemID   = "item_id"
 	AliasOrderSN  = "order_sn"
+
+	ModeChr = "chr"
+	ModeSbb = "sbb"
+	ModeGyt = "gyt"
 )
 
 type Config struct {
@@ -58,6 +62,9 @@ func setConfig(key, value string) error {
 	if err := viper.WriteConfig(); err != nil {
 		return err
 	}
+	if err := viper.Unmarshal(&Conf); err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -67,6 +74,19 @@ func SetFeishuTenantAccessToken(token string) error {
 
 func SetSheetID(sheetID string) error {
 	return setConfig("reserved.sheet_id", sheetID)
+}
+
+func SetMode(mode string) error {
+	return setConfig("reserved.mode", mode)
+}
+
+func IsValidMode(mode string) bool {
+	switch mode {
+	case ModeChr, ModeSbb, ModeGyt:
+		return true
+	default:
+		return false
+	}
 }
 
 func AliasValue(key string) string {
