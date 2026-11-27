@@ -5,9 +5,9 @@ package cmd
 
 import (
 	"github.com/spf13/cobra"
-	"github.com/zyfy29/chl/config"
-	"github.com/zyfy29/chl/feishu"
-	"github.com/zyfy29/chl/login"
+	"github.com/konozz/chl/config"
+	"github.com/konozz/chl/feishu"
+	"github.com/konozz/chl/login"
 	"google.golang.org/grpc"
 )
 

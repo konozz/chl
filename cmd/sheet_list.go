@@ -5,8 +5,8 @@ package cmd
 
 import (
 	"github.com/spf13/cobra"
-	"github.com/zyfy29/chl/config"
-	"github.com/zyfy29/chl/feishu"
+	"github.com/konozz/chl/config"
+	"github.com/konozz/chl/feishu"
 )
 
 // sheetListCmd represents the list command

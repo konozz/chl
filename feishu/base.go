@@ -2,7 +2,7 @@ package feishu
 
 import (
 	"fmt"
-	"github.com/zyfy29/chl/config"
+	"github.com/konozz/chl/config"
 	"resty.dev/v3"
 )
 

@@ -1,7 +1,7 @@
 package feishu
 
 import (
-	"github.com/zyfy29/chl/config"
+	"github.com/konozz/chl/config"
 	"testing"
 )
 

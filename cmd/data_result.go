@@ -4,9 +4,9 @@ Copyright © 2025 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"github.com/zyfy29/chl/config"
-	"github.com/zyfy29/chl/feishu"
-	psdk "github.com/zyfy29/pocketgo"
+	"github.com/konozz/chl/config"
+	"github.com/konozz/chl/feishu"
+	psdk "github.com/konozz/pocketgo"
 	"strings"
 
 	"github.com/spf13/cobra"
